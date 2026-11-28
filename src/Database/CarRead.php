@@ -22,17 +22,44 @@ class CarRead extends TDBRead
     /**
      * Sorted in PHP rather than SQL: the names live in the translation tables and are
      * reached through an accessor, so there is no column to ORDER BY.
+     *
+     * Rows flagged pending_review (created from free text by an import, not yet tidied by an
+     * admin; database/sql/2026-11-28-catalogue-pending-review.sql) are left out unless the
+     * caller asks for them - the pickers never show them, the back office's review list does.
      */
-    public function loadCars(): CCars
+    public function loadCars(bool $includePendingReview = false): CCars
     {
-        $col = Car::all()->sortBy(fn (Car $car) => $car->car_make . ' ' . $car->car_model)->values();
+        $col = Car::query()
+            ->when(!$includePendingReview, fn ($query) => $query->where('pending_review', 0))
+            ->get()
+            ->sortBy(fn (Car $car) => $car->car_make . ' ' . $car->car_model)
+            ->values();
 
         return $this->converter->carsFromDb($col);
     }
 
-    public function loadColors(): CColors
+    public function loadColors(bool $includePendingReview = false): CColors
     {
-        $col = Color::all()->sortBy(fn (Color $color) => $color->color_name)->values();
+        $col = Color::query()
+            ->when(!$includePendingReview, fn ($query) => $query->where('pending_review', 0))
+            ->get()
+            ->sortBy(fn (Color $color) => $color->color_name)
+            ->values();
+
+        return $this->converter->colorsFromDb($col);
+    }
+
+    /** The rows an admin still has to look at, oldest first: the back office's catalogue review queue. */
+    public function loadPendingReviewCars(): CCars
+    {
+        $col = Car::where('pending_review', 1)->orderBy('id')->get();
+
+        return $this->converter->carsFromDb($col);
+    }
+
+    public function loadPendingReviewColors(): CColors
+    {
+        $col = Color::where('pending_review', 1)->orderBy('id')->get();
 
         return $this->converter->colorsFromDb($col);
     }

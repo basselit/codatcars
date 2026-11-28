@@ -23,6 +23,9 @@ class Color extends Model
     protected $with = ['translations'];
     protected $appends = ['color_name', 'locale'];
 
+    /** pending_review: database/sql/2026-11-28-catalogue-pending-review.sql. */
+    protected $casts = ['pending_review' => 'boolean'];
+
     public function translations(): HasMany
     {
         return $this->hasMany(ColorTranslation::class, 'color_id');

@@ -23,6 +23,9 @@ class Car extends Model
     protected $with = ['translations'];
     protected $appends = ['car_make', 'car_model' ,'locale'];
 
+    /** pending_review: database/sql/2026-11-28-catalogue-pending-review.sql. */
+    protected $casts = ['pending_review' => 'boolean'];
+
     public function translations(): HasMany
     {
         return $this->hasMany(CarTranslation::class, 'car_id');

@@ -23,6 +23,8 @@ class CarConvert extends TConvertBase
         $new->id = $model->id;
         $new->carMake = $model->car_make;
         $new->carModel = $model->car_model;
+        $new->pendingReview = (bool) $model->pending_review;
+        $new->source = $model->source;
 
         return $new;
     }
@@ -43,6 +45,8 @@ class CarConvert extends TConvertBase
         $new = new CColor();
         $new->id = $model->id;
         $new->colorName = $model->color_name;
+        $new->pendingReview = (bool) $model->pending_review;
+        $new->source = $model->source;
 
         return $new;
     }
