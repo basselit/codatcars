@@ -11,6 +11,7 @@ use Codatsoft\CodatCars\Models\DBMapped\CUserCar;
 use Codatsoft\CodatCars\Models\DBMapped\CUserCars;
 use Codatsoft\CodatCars\Events\UserCarAdded;
 use Codatsoft\CodatCars\Events\UserCarRemoved;
+use Codatsoft\CodatCars\Services\PActiveCar;
 use Codatsoft\Codatbase\Base\MUserBase;
 
 class CarActions
@@ -19,7 +20,11 @@ class CarActions
     protected CarRead $reader;
     protected CarSave $saver;
 
-    public function __construct(protected CarDatabase $db, protected MUserBase $user)
+    /**
+     * $activeCar is the app's answer to "which car is active" (Services\PActiveCar). It is null
+     * when the app binds nothing, and the cars then go out with isActive null.
+     */
+    public function __construct(protected CarDatabase $db, protected MUserBase $user, protected ?PActiveCar $activeCar = null)
     {
         $this->mapper = $db->converter;
         $this->reader = $db->reader;
@@ -40,12 +45,41 @@ class CarActions
 
     public function getUserCars(): CUserCars
     {
-        return $this->reader->loadUserCars($this->user->userId);
+        $cars = $this->reader->loadUserCars($this->user->userId);
+        $this->flagActive($cars->elements);
+
+        return $cars;
     }
 
     public function getUserCar(int $userCarId): ?CUserCar
     {
-        return $this->reader->loadUserCar($this->user->userId, $userCarId);
+        $car = $this->reader->loadUserCar($this->user->userId, $userCarId);
+
+        if (!is_null($car))
+        {
+            $this->flagActive([$car]);
+        }
+
+        return $car;
+    }
+
+    /**
+     * Sets isActive on each car from the app's PActiveCar: true on the active one, false on the
+     * others, all false when the user has no active car. Left null when the app binds nothing.
+     *
+     * @param CUserCar[] $cars
+     */
+    private function flagActive(array $cars): void
+    {
+        if (is_null($this->activeCar) || $cars === []) return;
+
+        $activeId = $this->activeCar->activeUserCarId($this->user->userId);
+
+        foreach ($cars as $car)
+        {
+            $car->isActive = $car->id === $activeId;
+        }
+
     }
 
     /**

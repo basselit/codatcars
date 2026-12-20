@@ -20,4 +20,10 @@ class CUserCar implements PBase
     public ?string $carModel = null;
     public ?string $carColor = null;
 
+    /**
+     * Whether this is the user's active car, as the app says through Services\PActiveCar
+     * (set by CarActions, not read from user_cars). Null when the app binds nothing.
+     */
+    public ?bool $isActive = null;
+
 }

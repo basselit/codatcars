@@ -34,7 +34,8 @@ class CarController
     /**
      * List the user's cars
      *
-     * The cars saved by the signed-in user.
+     * The cars saved by the signed-in user. `isActive` is true on the active one and false on the
+     * others (null on every car in an app that does not track an active car).
      */
     public function getCars(): HTResponse
     {
@@ -47,12 +48,15 @@ class CarController
     /**
      * Add a car
      *
-     * Saves a car against the signed-in user, so it can be set as the active one.
+     * Saves a car against the signed-in user, so it can be set as the active one. `data` is the
+     * car as get-cars lists it: its new `id`, the make, model and colour, and `isActive`, which
+     * already says whether it became the active car (a first car does).
      */
     public function addCar(HTReqUserAddCar $request): HTResponse
     {
         $res = new HTResponse();
-        $this->actions->addUserCar($request->userCar);
+        $userCarId = $this->actions->addUserCar($request->userCar);
+        $res->data = $this->actions->getUserCar($userCarId);
 
         return $res;
     }

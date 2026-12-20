@@ -30,6 +30,9 @@ The service provider is auto-discovered. Publish the config with
 - Optionally a listener on `Codatsoft\CodatCars\Events\UserCarRemoved` (userId, userCarId; since
   1.2.0), raised once the row is deleted: Rafik makes the user's first remaining car the active one
   when the removed car was.
+- Optionally a binding for `Codatsoft\CodatCars\Services\PActiveCar` (since 1.3.0), one method,
+  `activeUserCarId(int $userId): ?int`: the cars then go out with `isActive` true on that car and
+  false on the others. With nothing bound `isActive` is null on every car.
 
 ## Data
 
@@ -42,7 +45,8 @@ is the app's table and is never prefixed.
 ## Routes
 
 Under the `user` prefix, unchanged for the mobile clients: `GET user/car-catalogue`,
-`GET user/get-cars`, `POST user/add-car`, `POST user/remove-car`.
+`GET user/get-cars`, `POST user/add-car`, `POST user/remove-car`. Since 1.3.0 `add-car` answers the
+car it saved in `data`, in the shape `get-cars` lists (its `id` included); before, `success` alone.
 
 ## Rules
 
