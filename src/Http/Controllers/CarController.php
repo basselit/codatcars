@@ -4,6 +4,7 @@ namespace Codatsoft\CodatCars\Http\Controllers;
 
 use Codatsoft\CodatCars\Business\CarActions;
 use Codatsoft\CodatCars\Http\Requests\HTReqUserAddCar;
+use Codatsoft\CodatCars\Http\Requests\HTReqUserCarUpdate;
 use Codatsoft\CodatCars\Http\Requests\HTReqUserRemoveCar;
 use Codatsoft\Codatbase\Http\HTResponse;
 
@@ -57,6 +58,27 @@ class CarController
         $res = new HTResponse();
         $userCarId = $this->actions->addUserCar($request->userCar);
         $res->data = $this->actions->getUserCar($userCarId);
+
+        return $res;
+    }
+
+    /**
+     * Update a car
+     *
+     * Sets the seats of one of the user's cars: `maxSeats` is the most riders it takes, the
+     * driver's own seat not counted. `data` is the car as get-cars lists it. `success` is false
+     * when the car does not belong to them.
+     */
+    public function updateCar(HTReqUserCarUpdate $request): HTResponse
+    {
+        $res = new HTResponse();
+        $res->data = $this->actions->setUserCarMaxSeats($request->userCarId, $request->maxSeats);
+
+        if (is_null($res->data))
+        {
+            $res->success = false;
+            $res->message = 'Car not found for this user';
+        }
 
         return $res;
     }

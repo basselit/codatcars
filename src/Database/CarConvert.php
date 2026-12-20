@@ -71,6 +71,11 @@ class CarConvert extends TConvertBase
         $new->carColorId = $model->car_color_id;
         $new->plateNo = $model->plate_no;
 
+        // The column exists only in an app that keeps seats (codatcars.max_seats): read off the
+        // row's own attributes, so a table without it gives null rather than a missing attribute.
+        $maxSeats = $model->getAttributes()['max_seats'] ?? null;
+        $new->maxSeats = is_null($maxSeats) ? null : (int) $maxSeats;
+
         // car_make / car_model / color_name are appended accessors on the related models,
         // resolved against the request locale by the Translates chain.
         $new->carMake = $model->car?->car_make;

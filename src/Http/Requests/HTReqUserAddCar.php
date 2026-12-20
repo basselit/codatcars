@@ -19,6 +19,9 @@ class HTReqUserAddCar extends FormRequest
             'carId' => ['required', 'integer', Rule::exists(Car::class, 'id')],
             'carColorId' => ['required', 'integer', Rule::exists(Color::class, 'id')],
             'plateNo' => ['required', 'digits_between:4,8'],
+            // The most riders the car takes, the driver's seat not counted. Stored only in an app
+            // that keeps seats (codatcars.max_seats); taken and dropped otherwise.
+            'maxSeats' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:' . CUserCar::MAX_SEATS_LIMIT],
         ];
     }
 
@@ -31,6 +34,7 @@ class HTReqUserAddCar extends FormRequest
         $this->userCar->carId = $v['carId'];
         $this->userCar->carColorId = $v['carColorId'];
         $this->userCar->plateNo = $v['plateNo'];
+        $this->userCar->maxSeats = isset($v['maxSeats']) ? (int) $v['maxSeats'] : null;
 
     }
 

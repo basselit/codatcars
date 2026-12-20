@@ -96,6 +96,20 @@ class CarActions
     }
 
     /**
+     * Sets the most riders one of the user's cars takes, and answers the car as it now reads.
+     * Null when the car is not theirs.
+     */
+    public function setUserCarMaxSeats(int $userCarId, int $maxSeats): ?CUserCar
+    {
+        if (!$this->saver->saveUserCarMaxSeats($this->user->userId, $userCarId, $maxSeats))
+        {
+            return null;
+        }
+
+        return $this->getUserCar($userCarId);
+    }
+
+    /**
      * user_settings.active_car_id is ON DELETE SET NULL, so the row going away clears any
      * module state pointing at it. Raises UserCarRemoved once the row is gone, so an app can
      * put another of the user's cars in its place.

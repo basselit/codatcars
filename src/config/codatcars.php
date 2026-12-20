@@ -23,4 +23,16 @@ return [
     | authenticated routes; the app's config/codatcars.php overrides this default.
     */
     'middleware' => ['auth:api'],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Seats per car
+    |--------------------------------------------------------------------------
+    | Whether the app keeps, for each of a user's cars, the most riders it takes (the driver's
+    | own seat not counted): user_cars.max_seats, a nullable column the app adds to its own
+    | table. On: add-car stores an optional maxSeats and user/update-car sets it on a car already
+    | there. Off (the default, for an app with no use for seats and no such column): maxSeats is
+    | never written, update-car is not registered, and a car's maxSeats reads null.
+    */
+    'max_seats' => false,
 ];
