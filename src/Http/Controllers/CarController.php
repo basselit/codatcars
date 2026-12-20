@@ -4,6 +4,7 @@ namespace Codatsoft\CodatCars\Http\Controllers;
 
 use Codatsoft\CodatCars\Business\CarActions;
 use Codatsoft\CodatCars\Http\Requests\HTReqUserAddCar;
+use Codatsoft\CodatCars\Http\Requests\HTReqUserCarActivate;
 use Codatsoft\CodatCars\Http\Requests\HTReqUserCarUpdate;
 use Codatsoft\CodatCars\Http\Requests\HTReqUserRemoveCar;
 use Codatsoft\Codatbase\Http\HTResponse;
@@ -73,6 +74,27 @@ class CarController
     {
         $res = new HTResponse();
         $res->data = $this->actions->setUserCarMaxSeats($request->userCarId, $request->maxSeats);
+
+        if (is_null($res->data))
+        {
+            $res->success = false;
+            $res->message = 'Car not found for this user';
+        }
+
+        return $res;
+    }
+
+    /**
+     * Make a car the active one
+     *
+     * Makes one of the user's cars their active car; the one that was active stops being it.
+     * `data` is the car as get-cars lists it, with `isActive` true. `success` is false when the
+     * car does not belong to them.
+     */
+    public function activateCar(HTReqUserCarActivate $request): HTResponse
+    {
+        $res = new HTResponse();
+        $res->data = $this->actions->activateUserCar($request->userCarId);
 
         if (is_null($res->data))
         {

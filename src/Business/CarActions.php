@@ -96,6 +96,25 @@ class CarActions
     }
 
     /**
+     * Makes one of the user's cars their active one, through the app's PActiveCar (Cars keeps no
+     * such state), and answers the car as it now reads. Null when the car is not theirs, or when
+     * the app binds no PActiveCar (the route is not registered then).
+     */
+    public function activateUserCar(int $userCarId): ?CUserCar
+    {
+        if (is_null($this->activeCar)) return null;
+
+        if (is_null($this->reader->loadUserCar($this->user->userId, $userCarId)))
+        {
+            return null;
+        }
+
+        $this->activeCar->activateUserCar($this->user->userId, $userCarId);
+
+        return $this->getUserCar($userCarId);
+    }
+
+    /**
      * Sets the most riders one of the user's cars takes, and answers the car as it now reads.
      * Null when the car is not theirs.
      */

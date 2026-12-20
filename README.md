@@ -32,7 +32,11 @@ The service provider is auto-discovered. Publish the config with
   when the removed car was.
 - Optionally a binding for `Codatsoft\CodatCars\Services\PActiveCar` (since 1.3.0), one method,
   `activeUserCarId(int $userId): ?int`: the cars then go out with `isActive` true on that car and
-  false on the others. With nothing bound `isActive` is null on every car.
+  false on the others. With nothing bound `isActive` is null on every car. Since 1.5.0 the
+  contract has a second method, `activateUserCar(int $userId, int $userCarId): void`, and an app
+  that binds it gets `POST user/activate-car` (`userCarId`), which makes one of the user's cars
+  the active one and answers the car. An app upgrading from 1.3 or 1.4 adds the method to its
+  class BEFORE it installs 1.5.0: a class without it no longer satisfies the interface.
 - Optionally seats per car (since 1.4.0): `codatcars.max_seats` on, and a nullable `max_seats`
   column (1 to 99, the riders a car takes, the driver's own seat not counted) on the app's
   `user_cars`. `add-car` then stores an optional `maxSeats`, `user/update-car` (`userCarId`,

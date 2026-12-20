@@ -1,6 +1,7 @@
 <?php
 
 use Codatsoft\CodatCars\Http\Controllers\CarController;
+use Codatsoft\CodatCars\Services\PActiveCar;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -18,6 +19,12 @@ Route::prefix('user')
         Route::get('get-cars', [CarController::class, 'getCars']);
         Route::post('add-car', [CarController::class, 'addCar']);
         Route::post('remove-car', [CarController::class, 'removeCar']);
+
+        // Only in an app that says which car is active (a PActiveCar binding): Cars keeps no such state.
+        if (app()->bound(PActiveCar::class))
+        {
+            Route::post('activate-car', [CarController::class, 'activateCar']);
+        }
 
         // Only in an app that keeps seats per car (codatcars.max_seats): seats are all it sets.
         if ((bool) config('codatcars.max_seats'))
