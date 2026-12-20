@@ -10,6 +10,7 @@ use Codatsoft\CodatCars\Models\DBMapped\CCarCatalogue;
 use Codatsoft\CodatCars\Models\DBMapped\CUserCar;
 use Codatsoft\CodatCars\Models\DBMapped\CUserCars;
 use Codatsoft\CodatCars\Events\UserCarAdded;
+use Codatsoft\CodatCars\Events\UserCarRemoved;
 use Codatsoft\Codatbase\Base\MUserBase;
 
 class CarActions
@@ -62,11 +63,19 @@ class CarActions
 
     /**
      * user_settings.active_car_id is ON DELETE SET NULL, so the row going away clears any
-     * module state pointing at it.
+     * module state pointing at it. Raises UserCarRemoved once the row is gone, so an app can
+     * put another of the user's cars in its place.
      */
     public function removeUserCar(int $userCarId): bool
     {
-        return $this->saver->removeUserCar($this->user->userId, $userCarId);
+        $removed = $this->saver->removeUserCar($this->user->userId, $userCarId);
+
+        if ($removed)
+        {
+            UserCarRemoved::dispatch($this->user->userId, $userCarId);
+        }
+
+        return $removed;
     }
 
 }

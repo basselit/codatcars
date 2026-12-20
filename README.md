@@ -27,6 +27,9 @@ The service provider is auto-discovered. Publish the config with
 - `App\Models\MUserBase` is no longer needed: `CarActions` takes `Codatsoft\Codatbase\Base\MUserBase`.
 - A listener on `Codatsoft\CodatCars\Events\UserCarAdded` (userId, userCarId) for whatever the app
   keeps of its own about a user's cars; Rafik and Mawfie make the first car the active one.
+- Optionally a listener on `Codatsoft\CodatCars\Events\UserCarRemoved` (userId, userCarId; since
+  1.2.0), raised once the row is deleted: Rafik makes the user's first remaining car the active one
+  when the removed car was.
 
 ## Data
 
